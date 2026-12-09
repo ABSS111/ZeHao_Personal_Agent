@@ -1,0 +1,23 @@
+name: personal-agent
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - psycopg2
+  - redis-py
+  - pymilvus
+  - numpy
+  - pip:
+      - fastapi>=0.110.0
+      - uvicorn[standard]>=0.27.0
+      - pydantic>=2.6.0
+      - pydantic-settings>=2.2.0
+      - sqlalchemy>=2.0.25
+      - alembic>=1.13.0
+      - agentscope
+      - anthropic>=0.21.0
+      - python-dotenv
+      - tqdm
+      - python-multipart

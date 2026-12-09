@@ -1,0 +1,26 @@
+# Web 框架
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+
+# 数据校验 & 配置
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+
+# ORM & 数据库
+sqlalchemy>=2.0.25
+alembic>=1.13.0
+psycopg2-binary>=2.9.9
+
+# 中间件
+redis>=5.0.0
+pymilvus>=2.4.0
+
+# Agent & LLM
+agentscope
+anthropic>=0.21.0
+
+# 工具
+python-dotenv
+tqdm
+python-multipart
+numpy
