@@ -1,5 +1,17 @@
 # Test your FastAPI endpoints
 
+### SSE 对话：先在 backend/.env 中配置 DEEPSEEK_API_KEY
+POST http://127.0.0.1:8000/chat
+Content-Type: application/json
+Accept: text/event-stream
+
+{
+  "thread_id": "7d39da6e-8b6c-4f22-aead-158b18d0349f",
+  "message": "你好，请简单介绍一下自己"
+}
+
+###
+
 GET http://127.0.0.1:8000/
 Accept: application/json
 

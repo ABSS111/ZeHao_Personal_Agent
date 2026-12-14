@@ -4,11 +4,115 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="65ef3647-dcee-47c5-932c-abce7d78a940" name="Changes" comment="" />
+    <list default="true" id="65ef3647-dcee-47c5-932c-abce7d78a940" name="Changes" comment="项目结构初始化完成">
+      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/personal_agent.RhzoMA.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/personal_agent.RhzoMA/schema/information_schema.FNRwLQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/personal_agent.RhzoMA/schema/pg_catalog.0S1ZNQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/personal_agent.RhzoMA/schema/public.abK9xQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/postgres.edMnLQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/postgres.edMnLQ/schema/information_schema.FNRwLQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/postgres.edMnLQ/schema/pg_catalog.0S1ZNQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/59c8907d-821d-469d-b28c-5935c07f9f39/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/elasticsearchSettings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/Setting/AgentSettings.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/Setting/DatabaseSettings.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/Setting/MemorySettings.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/Setting/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Agent/ChatAgent.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Agent/GroupAgent.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Chat/models.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Chat/repository.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Chat/router.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Chat/schemas.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Chat/service.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Memory/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/api/Memory/router.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/core/database.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/core/migrations.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/embedding.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/extractor.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/models.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/repository.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/retriever.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/long_term/schemas.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/manager.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/short_term/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/short_term/cache.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/short_term/context.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/memory/short_term/service.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/system_prompt/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/system_prompt/memory_extract.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/app/system_prompt/system_prompts.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/migrations/env.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/migrations/versions/001_memory.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/migrations/versions/002_table_comments.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/migrations/versions/003_chat_group.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/tests/test_agent_settings.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/tests/test_auto_memory.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/tests/test_chat_sse.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/tests/test_database.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/多Agent群聊协作实施计划.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/.env.example" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/public/art/knot.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/public/favicon.svg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/App.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/AppDialog.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/AppIcon.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/AppSidebar.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/BrandMark.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/ChatComposer.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/ContextMeter.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/MemoryPanel.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/MessageThread.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/WelcomePanel.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/composables/useChat.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/composables/useContextWindow.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/main.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/services/api.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/services/chat.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/services/workspaceStorage.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/styles.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/tests/chat-stream.test.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/tests/context-window.test.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/tests/workspace-storage.test.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/vite.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/Readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/backend/Readme.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/api/v1/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/core/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/core/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/db/migrations/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/api/Agent/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/schemas/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/api/Chat/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/vector_store/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/api/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/environment.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/environment.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/backend/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/backend/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/test_main.http" beforeDir="false" afterPath="$PROJECT_DIR$/backend/test_main.http" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="DatabaseLocalColorSettings">
+    <colors>
+      <entry key="59c8907d-821d-469d-b28c-5935c07f9f39" value="" />
+    </colors>
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -21,6 +125,77 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;ABSS111&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/ABSS111/ZeHao_Personal_Agent.git&quot;,
+    &quot;accountId&quot;: &quot;66597edc-bfb7-47c6-ab58-53e41156936f&quot;
+  }
+}</component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="2.677462097866639E-130" />
+      <entry key="MS500" value="2.3778621845951638E-26" />
+      <entry key="S2" value="1.4569140693960352E-6" />
+      <entry key="S5" value="0.023017022340255423" />
+      <entry key="S10" value="0.742442564254015" />
+      <entry key="S30" value="8.898901386640155" />
+      <entry key="S60" value="17.03073060537976" />
+      <entry key="M2" value="23.669628826799087" />
+      <entry key="M5" value="28.881541800898155" />
+      <entry key="M10" value="30.870216260902303" />
+      <entry key="M15" value="31.563972026851783" />
+      <entry key="M30" value="32.273772868646056" />
+      <entry key="H1" value="32.634808962425296" />
+      <entry key="H2" value="32.81688205811175" />
+      <entry key="H4" value="32.9083100393768" />
+      <entry key="D1" value="32.9847001142067" />
+      <entry key="W1" value="32.997813855259366" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0" />
+      <entry key="M2" value="1.0" />
+      <entry key="M5" value="1.0" />
+      <entry key="M10" value="1.0" />
+      <entry key="M15" value="1.0" />
+      <entry key="M30" value="1.0" />
+      <entry key="H1" value="1.0" />
+      <entry key="H2" value="1.0" />
+      <entry key="H4" value="1.0" />
+      <entry key="D1" value="1.0" />
+      <entry key="W1" value="1.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="5.78199984172973E-6" />
+      <entry key="MS500" value="0.08962220300098919" />
+      <entry key="S2" value="0.547148189128478" />
+      <entry key="S5" value="0.8082153843712453" />
+      <entry key="S10" value="1.6235241973083434" />
+      <entry key="S30" value="9.844910426980746" />
+      <entry key="S60" value="17.998336086968344" />
+      <entry key="M2" value="24.65143261028472" />
+      <entry key="M5" value="29.87366780166948" />
+      <entry key="M10" value="31.86616857689347" />
+      <entry key="M15" value="32.561248054437655" />
+      <entry key="M30" value="33.27239788673565" />
+      <entry key="H1" value="33.63411817728736" />
+      <entry key="H2" value="33.81653583627558" />
+      <entry key="H4" value="33.908136720422675" />
+      <entry key="D1" value="33.98467119875921" />
+      <entry key="W1" value="33.99780972377123" />
+    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 8,
@@ -35,6 +210,7 @@
   &quot;keyToString&quot;: {
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
     &quot;Python.create_project.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
@@ -43,18 +219,30 @@
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;project.propVCSSupport.DirectoryMappings&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;
+    ]
   }
 }</component>
-  <component name="RunManager" selected="Python.create_project">
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\Code\PYTHON_PRO\ZeHao'sPersonal Agent\backend\app\api\Chat" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Python.main">
     <configuration name="create_project" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="ZeHao'sPersonal Agent" />
+      <module name="zehao-spersonal-agent" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
@@ -66,10 +254,35 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/create_project.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="zehao-spersonal-agent" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/backend" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/backend/main.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -80,7 +293,7 @@
     </configuration>
     <configuration name="ZeHao'sPersonal Agent" type="Python.FastAPI">
       <option name="file" value="$PROJECT_DIR$/main.py" />
-      <module name="ZeHao'sPersonal Agent" />
+      <module name="zehao-spersonal-agent" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
@@ -89,14 +302,15 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="DEBUG_JUST_MY_CODE" value="false" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
       <option name="launchJavascriptDebuger" value="false" />
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.main" />
         <item itemvalue="Python.create_project" />
       </list>
     </recent_temporary>
@@ -104,7 +318,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-eff1e8def5f5-5bd6d13a2a75-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-262.10315.174" />
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-PY-263.8311.194" />
+        <option value="bundled-python-sdk-bd0420dd69d0-f23a76ab2c22-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.8311.194" />
       </set>
     </attachedChunks>
   </component>
@@ -116,14 +331,44 @@
       <option name="presentableId" value="Default" />
       <updated>1796740773603</updated>
       <workItem from="1796740774786" duration="634000" />
-      <workItem from="1796802051856" duration="475000" />
+      <workItem from="1796802051856" duration="11616000" />
+      <workItem from="1796914831199" duration="26000" />
+      <workItem from="1796978963180" duration="1534000" />
+      <workItem from="1796980715567" duration="133000" />
+      <workItem from="1796980860061" duration="159000" />
+      <workItem from="1796981041970" duration="1415000" />
+      <workItem from="1796983484460" duration="982000" />
+      <workItem from="1796988121031" duration="1618000" />
+      <workItem from="1797045070559" duration="9000" />
+      <workItem from="1797045103175" duration="1629000" />
+      <workItem from="1797059956483" duration="5000" />
+      <workItem from="1797066470765" duration="599000" />
+      <workItem from="1797137270882" duration="3826000" />
+      <workItem from="1797157445560" duration="50000" />
+      <workItem from="1797157587588" duration="1118000" />
+      <workItem from="1797245369639" duration="761000" />
+      <workItem from="1797246162806" duration="2670000" />
     </task>
+    <task id="LOCAL-00001" summary="项目结构初始化完成">
+      <option name="closed" value="true" />
+      <created>1796802662208</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796802662208</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="项目结构初始化完成" />
+    <option name="LAST_COMMIT_MESSAGE" value="项目结构初始化完成" />
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/ZeHao_sPersonal_Agent$main.coverage" NAME="main Coverage Results" MODIFIED="1796817129362" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/backend" />
     <SUITE FILE_PATH="coverage/ZeHao_sPersonal_Agent$create_project.coverage" NAME="create_project Coverage Results" MODIFIED="1796741132630" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>
