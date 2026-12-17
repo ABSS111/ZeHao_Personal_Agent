@@ -63,6 +63,49 @@ test("backend connection without done event is reported as incomplete", async ()
   }
 });
 
+test("done frames preserve source order and filter invalid or duplicate links", async () => {
+  const originalFetch = globalThis.fetch;
+  const sources = [
+    { url: "https://EXAMPLE.com:443/a#part", title: "来源", status: "extracted" },
+    { url: "https://example.com/a", title: "重复" },
+    { url: "javascript:alert(1)", title: "无效" },
+    { url: "https://example.com/a?v=2", title: "另一版本", published_at: "2026-12-15" },
+  ];
+  globalThis.fetch = async () => new Response(
+    `event: done\ndata: ${JSON.stringify({ sources })}\n\n`,
+    { headers: { "Content-Type": "text/event-stream" } },
+  );
+  try {
+    const received = [];
+    for await (const frame of streamBackendChat("test-thread", "联网", undefined)) {
+      received.push(...frame.data.sources);
+    }
+    assert.deepEqual(received.map(({ url }) => url), [sources[0].url, sources[3].url]);
+    assert.equal(received[0].status, "extracted");
+    assert.equal(received[1].published_at, "2026-12-15");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("group member starts are forwarded before text for the same reply", async () => {
+  const originalFetch = globalThis.fetch;
+  const body = [
+    'event: member_start\ndata: {"id":"worker","speaker":"research","name":"资料检索"}',
+    'event: member_delta\ndata: {"id":"worker","speaker":"research","name":"资料检索","delta":"结果"}',
+    'event: done\ndata: {"finished_reason":"completed"}',
+  ].join("\n\n") + "\n\n";
+  globalThis.fetch = async () => new Response(body, { headers: { "Content-Type": "text/event-stream" } });
+  try {
+    const frames = [];
+    for await (const frame of streamBackendChat("test-thread", "群聊问题", undefined)) frames.push(frame);
+    assert.deepEqual(frames.map(({ event }) => event), ["member_start", "member_delta", "done"]);
+    assert.equal(frames[0].data.id, frames[1].data.id);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("malformed SSE text produces a readable protocol error", async () => {
   const body = new Response("event: delta\ndata: not-json\n\n").body;
   await assert.rejects(async () => {

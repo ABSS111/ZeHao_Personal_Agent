@@ -426,6 +426,9 @@ button {
   --gutter: clamp(24px, 5vw, 72px);
   --column: min(800px, 100% - 2 * var(--gutter));
 }
+.workspace.with-sources {
+  --gutter: clamp(18px, 3vw, 48px);
+}
 .workspace-header,
 .workspace-title,
 .header-actions {
@@ -470,11 +473,6 @@ button {
 .group-new-chat {
   margin-top: 7px;
 }
-.group-thread-label {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 11px;
-}
 .group-welcome {
   width: var(--column);
   margin: auto auto 0;
@@ -505,21 +503,6 @@ button {
   background: var(--surface);
   text-align: left;
 }
-.member-avatar {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  border-radius: 9px;
-  background: #e6e8ed;
-  color: #343b4b;
-  font-size: 13px;
-  font-weight: 700;
-}
-.member-research { background: #e2ebfa; color: #25436b; }
-.member-analysis { background: #e1eee8; color: #245446; }
-.member-writer { background: #eee6f5; color: #5a3b70; }
 .member-description {
   color: var(--muted);
   font-size: 12px;
@@ -639,6 +622,52 @@ button {
   height: 34px;
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+/* ① 玻璃胶囊保留轮廓高光，通过底色和边框表示开启状态。 */
+.web-search-toggle {
+  --glass-top: #ffffffc9;
+  --glass-bottom: #dedfe74f;
+  --glass-edge: #c9cbd4;
+  --glass-highlight: #ffffffda;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: linear-gradient(165deg, var(--glass-top), var(--glass-bottom));
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 2px 5px #242c4410;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.web-search-toggle:enabled:hover {
+  border-color: currentColor;
+}
+.web-search-toggle[aria-pressed="true"] {
+  --glass-top: #e7f0ffeb;
+  --glass-bottom: #a7c6f180;
+  --glass-edge: #819ec7;
+  color: #203f6b;
+}
+.dark .web-search-toggle {
+  --glass-top: #ffffff1f;
+  --glass-bottom: #acaac514;
+  --glass-edge: #626270;
+  --glass-highlight: #ffffff37;
+}
+.dark .web-search-toggle[aria-pressed="true"] {
+  --glass-top: #6388bc77;
+  --glass-bottom: #36548062;
+  --glass-edge: #91aed8;
+  color: #e0edff;
+}
+.web-search-toggle:disabled {
+  opacity: 0.75;
 }
 .tool-divider {
   height: 16px;
@@ -789,9 +818,60 @@ button {
   gap: 8px;
   margin-bottom: 16px;
 }
-.assistant-label > span:last-child {
+.assistant-caption {
   color: var(--muted);
   margin-left: 4px;
+}
+.message.member-message {
+  margin-bottom: 18px;
+}
+.message.member-message.is-thinking {
+  margin-bottom: 8px;
+}
+.member-message .assistant-label {
+  margin-bottom: 0;
+  min-height: 24px;
+  flex-wrap: wrap;
+}
+.member-message :is(.markdown, .message-actions, .reply-status, .reply-error) {
+  margin-left: 32px;
+}
+.member-message .markdown {
+  margin-top: 3px;
+}
+.member-message .markdown > :last-child {
+  margin-bottom: 0;
+}
+/* ① 思考动效留在成员头像同一行，收到正文后只替换状态文字。 */
+.member-thinking,
+.thinking-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.member-thinking {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.thinking-dots {
+  gap: 3px;
+}
+.thinking-dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: member-thinking-dot 1.26s ease-in-out infinite;
+}
+.thinking-dots i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.thinking-dots i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+@keyframes member-thinking-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.46; }
+  28% { transform: translateY(-3px); opacity: 1; }
 }
 .markdown {
   line-height: 1.8;
@@ -866,6 +946,24 @@ button {
 .markdown th {
   padding: 8px 12px;
   border: 1px solid var(--border);
+}
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin-top: 12px;
+  padding: 3px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--selected) 55%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent);
+  white-space: nowrap;
+}
+.source-chip:hover,
+.source-chip[aria-expanded="true"] {
+  border-color: var(--line);
+  background: var(--selected);
 }
 .message-actions {
   display: flex;
@@ -1204,6 +1302,10 @@ button {
   .composer textarea {
     font-size: 16px;
   }
+  .composer-toolbar:has(.web-search-toggle),
+  .composer-tools:has(.web-search-toggle) {
+    gap: 7px;
+  }
   .suggestion-list {
     gap: 6px;
     margin-top: 18px;
@@ -1249,6 +1351,14 @@ button {
   }
 }
 @media (max-width: 380px) {
+  .web-search-toggle {
+    min-width: 34px;
+    justify-content: center;
+    padding: 0 7px;
+  }
+  .web-search-toggle span {
+    display: none;
+  }
   .suggestion {
     font-size: 12px;
     padding: 0 6px;

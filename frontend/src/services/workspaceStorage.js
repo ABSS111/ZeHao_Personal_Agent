@@ -1,3 +1,5 @@
+import { normalizeSources } from "./webSources.js";
+
 export const WORKSPACE_KEY = "zehao.workspace.v2";
 const LEGACY_KEY = "zehao.chat.demo.v1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -31,6 +33,7 @@ export function loadWorkspace(storage, fallbackThreads) {
         id: thread.id,
         server: Boolean(thread.server),
         mode: thread.mode === "group" ? "group" : "single",
+        webSearch: thread.mode !== "group" && thread.webSearch === true,
         title: thread.title || "新对话",
         draft: typeof thread.draft === "string" ? thread.draft : "",
         updatedAt: Number.isFinite(thread.updatedAt)
@@ -45,6 +48,8 @@ export function loadWorkspace(storage, fallbackThreads) {
           )
           .map(({ mode, ...message }) => ({
             ...message,
+            sources: message.role === "assistant" && message.status === "done"
+              ? normalizeSources(message.sources) : undefined,
             // ② 旧的本地生成内容只作为历史记录，移除旧模式开关且不冒充后端回复。
             source:
               message.source === "local" || mode === "demo"

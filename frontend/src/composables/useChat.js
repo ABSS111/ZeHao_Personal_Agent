@@ -2,6 +2,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { streamBackendChat } from "../services/chat";
 import { api } from "../services/api";
 import { loadWorkspace, saveWorkspace } from "../services/workspaceStorage";
+import { normalizeSources } from "../services/webSources";
 import { useContextWindow } from "./useContextWindow";
 
 const createThread = (mode = "single") => ({
@@ -32,6 +33,12 @@ export function useChat(notify) {
       activeThread.value.draft = value;
     },
   });
+  const webSearch = computed({
+    get: () => activeThread.value.mode !== "group" && activeThread.value.webSearch === true,
+    set: (enabled) => {
+      if (activeThread.value.mode !== "group") activeThread.value.webSearch = enabled;
+    },
+  });
   const generatingId = ref(null);
   const context = useContextWindow(activeId, draft, notify);
   const storageError = ref("");
@@ -58,7 +65,9 @@ export function useChat(notify) {
           return Object.assign(thread, { title, mode, server: true, updatedAt: Date.parse(updated_at) });
         });
         const unsynced = [...local.values()].filter((thread) =>
-          thread.draft || (!thread.server && (thread.mode === "group" || thread.messages.length || !remote.length)),
+          thread.draft || (!thread.server && (
+            thread.mode === "group" || thread.webSearch || thread.messages.length || !remote.length
+          )),
         );
         threads.value = [...remote, ...unsynced];
         if (!threads.value.length) threads.value.push(createThread());
@@ -72,9 +81,10 @@ export function useChat(notify) {
       // ③ 合并时保留只存在本地的旧消息与发送失败的轮次。
       const ids = new Set(rows.map((row) => row.turn_id));
       const local = thread.messages.filter((message) => !ids.has(message.turnId));
-      const messages = rows.map(({ id, turn_id, role, content, status, speakers, target, workflow }) => ({
+      const messages = rows.map(({ id, turn_id, role, content, status, speakers, target, workflow, web_search, sources }) => ({
         id, turnId: turn_id, role, content, source: "backend",
-        speakers, target, workflow,
+        speakers, target, workflow, webSearch: web_search === true,
+        sources: role === "assistant" && status === "completed" ? normalizeSources(sources) : undefined,
         status: status === "completed" ? "done" : status === "failed" ? "error" : "stopped",
         error: status === "failed" ? "上次回复失败，请重试" : "",
       }));
@@ -141,6 +151,7 @@ export function useChat(notify) {
       (thread) => !thread.server && !thread.messages.length && (thread.mode || "single") === mode,
     );
     if (empty) {
+      empty.webSearch = false;
       activeId.value = empty.id;
       syncHistory();
       return;
@@ -159,14 +170,15 @@ export function useChat(notify) {
     flushStorage();
     try {
       // ④ 将运行状态绑定到本次请求；切换、删除或重试后忽略迟到的旧分片。
+      const options = thread.mode === "group"
+        ? { mode: "group", target: question.target, workflow: question.workflow }
+        : { web_search: question.webSearch === true };
       const stream = streamBackendChat(
         thread.id,
         question.content,
         run.controller.signal,
         reply.turnId,
-        thread.mode === "group" ? {
-          mode: "group", target: question.target, workflow: question.workflow,
-        } : {},
+        options,
       );
       for await (const frame of stream) {
         if (activeRun !== run || run.controller.signal.aborted) break;
@@ -174,27 +186,18 @@ export function useChat(notify) {
         context.handleFrame(frame);
         if (frame.event === "start") reply.replyId = frame.data.reply_id;
         if (frame.event === "delta") reply.content += frame.data.delta;
-        if (frame.event === "member_delta" || frame.event === "member") {
-          // ① 并行流按成员发言 ID 合并，某位成员的增量不会串进其他气泡。
-          const incoming = frame.event === "member" ? frame.data.speech : frame.data;
-          let speech = reply.speakers.find((item) => item.id === incoming.id);
-          if (!speech) {
-            reply.speakers.push({
-              id: incoming.id, speaker: incoming.speaker, name: incoming.name, content: "", status: "streaming",
-            });
-            speech = reply.speakers.at(-1);
-          }
-          if (frame.event === "member") Object.assign(speech, incoming);
-          else speech.content += incoming.delta;
-        }
+        if (reply.speakers && ["member_start", "member_delta", "member"].includes(frame.event))
+          mergeMemberFrame(reply.speakers, frame);
         if (frame.event === "group_notice") notify(frame.data.message);
         if (frame.event === "done") {
+          // ⑤ 来源随成功结束帧确认，并绑定到当前回复；中断或失败轮次不展示来源。
+          reply.sources = frame.data.sources;
           reply.status = "done";
           reply.finishedReason = frame.data.finished_reason;
         }
       }
     } catch (error) {
-      // ⑤ 保留已收到的文字，区分主动停止和失败；不把网络异常当作成功回复。
+      // ⑥ 保留已收到的文字，区分主动停止和失败；不把网络异常当作成功回复。
       if (activeRun === run) {
         if (error.name === "AbortError") reply.status = "stopped";
         else {
@@ -213,6 +216,24 @@ export function useChat(notify) {
       }
       flushStorage();
     }
+  }
+
+  function mergeMemberFrame(speakers, frame) {
+    // ① 按发言 ID 合并开始、正文和结束帧，同一成员的头像在原位置接续正文。
+    const incoming = frame.event === "member" ? frame.data.speech : frame.data;
+    const index = speakers.findIndex((item) => item.id === incoming.id);
+    if (frame.event === "member" && incoming.status === "done" && !incoming.content) {
+      if (index !== -1) speakers.splice(index, 1);
+      return;
+    }
+    if (index === -1) {
+      speakers.push({
+        id: incoming.id, speaker: incoming.speaker, name: incoming.name, content: "", status: "streaming",
+      });
+    }
+    const speech = speakers[index === -1 ? speakers.length - 1 : index];
+    if (frame.event === "member") Object.assign(speech, incoming);
+    if (frame.event === "member_delta") speech.content += incoming.delta;
   }
 
   async function send(message, workflow = "auto") {
@@ -240,6 +261,8 @@ export function useChat(notify) {
       status: "done",
       target,
       workflow,
+      // ① 随用户消息记录发送时的选项，开关随后变化也不会改变这轮的重试行为。
+      webSearch: webSearch.value,
     });
     thread.messages.push({
       id: crypto.randomUUID(),
@@ -271,7 +294,7 @@ export function useChat(notify) {
       userMessage?.role !== "user"
     )
       return;
-    // ⑥ 重试只替换对应回复，保留原用户消息及其他轮次，避免重复插入问题。
+    // ⑦ 重试只替换对应回复，保留原用户消息及其他轮次，避免重复插入问题。
     userMessage.turnId ??= crypto.randomUUID();
     Object.assign(reply, {
       turnId: userMessage.turnId,
@@ -279,6 +302,7 @@ export function useChat(notify) {
       error: "",
       status: "streaming",
       finishedReason: undefined,
+      sources: undefined,
       source: "backend",
       speakers: thread.mode === "group" ? [] : undefined,
     });
@@ -321,7 +345,7 @@ export function useChat(notify) {
   });
   onBeforeUnmount(() => {
     syncVersion++;
-    // ⑦ 离开页面前保存最新草稿和回复，并释放定时器、请求与事件监听。
+    // ⑧ 离开页面前保存最新草稿和回复，并释放定时器、请求与事件监听。
     stop();
     flushStorage();
     window.removeEventListener("pagehide", flushStorage);
@@ -335,6 +359,7 @@ export function useChat(notify) {
     contextWindow: context.contextWindow,
     refreshContext: context.refresh,
     draft,
+    webSearch,
     generatingId,
     storageError: computed(() => syncError.value || storageError.value),
     loading,

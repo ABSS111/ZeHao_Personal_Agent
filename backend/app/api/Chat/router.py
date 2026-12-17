@@ -10,6 +10,8 @@ from fastapi.responses import StreamingResponse
 
 from backend.app.api.Agent.ChatAgent import ChatAgent
 from backend.app.api.Agent.GroupAgent import list_members
+from backend.app.api.Agent.ResearchAgent import ResearchUnavailable, build_research_agent
+from backend.app.api.Agent.ResearchTools import ResearchSources
 from backend.app.memory.short_term.context import ContextUsage, measure_context
 from backend.app.system_prompt import SystemPrompts
 
@@ -22,13 +24,17 @@ router = APIRouter(tags=['Chat'])
 
 
 @router.post('/chat', summary='发送消息并流式接收智能体回复', response_class=StreamingResponse, responses={
-    200: {'description': 'SSE 事件流 start / delta / compressing / done / error', 'content': {'text/event-stream': {}}},
+    200: {
+        'description': 'SSE 流式回复。群聊成员通过 member_start、member_delta、member 返回状态与正文。',
+        'content': {'text/event-stream': {}},
+    },
     409: {'description': '会话忙或轮次冲突'}, 503: {'description': '智能体或记忆服务初始化失败'},
 })
 async def chat(payload: ChatRequest, request: Request):
     """按会话加载上下文和相关长期记忆，通过 SSE 分段返回回复。
 
-    收到 done 表示本轮回复和上下文已保存。使用相同的 turn_id 重试已完成的轮次时，重放原回复。
+    收到 done 表示本轮回复和上下文已保存，有公开网页来源时通过 sources 返回。
+    使用相同的 turn_id 重试已完成的轮次时，重放原回复及其来源。
     """
     manager = request.app.state.memory
     # ① 单进程内检查和占用之间没有 await，其他会话可以并行生成。
@@ -41,6 +47,7 @@ async def chat(payload: ChatRequest, request: Request):
         # ② 在发送响应头之前完成加载与初始化，故障可以正常返回 HTTP 状态码。
         turn = await manager.chat.begin(payload)
         agent = None
+        sources = None
         if turn.replay is None:
             state, memories = await manager.load(turn, payload.message)
             if payload.mode == 'group':
@@ -48,22 +55,30 @@ async def chat(payload: ChatRequest, request: Request):
                     state, memories, name='group_leader', group=True,
                     system_prompt=SystemPrompts.chat_agent_prompt + (
                         '\n你是群聊主 Agent。一般问题可直接回答。'
+                        '需要搜索公开资料、核实最新信息或读取指定网页时，委派给资料检索成员。'
+                        '委派阅读网页时，保留用户给出的完整链接和任务范围。'
                         '需要多个成员时先使用工具委派，再根据他们的结果发言。'
                         '同一轮中独立任务尽量在同一批发出。'
                     ),
                 )
+            elif payload.web_search:
+                # ③ 本轮工具与 SSE 共用来源收集器，采集记录不会串到其他会话。
+                sources = ResearchSources()
+                agent = await build_research_agent(state, memories, sources=sources)
             else:
                 agent = await ChatAgent().init_agent(state, memories)
-        response = ChatResponse(manager, turn, payload, agent)
+        response = ChatResponse(manager, turn, payload, agent, sources=sources)
         handed_off = True
         return response
     except TurnConflict as error:
         raise HTTPException(409, str(error)) from None
+    except ResearchUnavailable as error:
+        raise HTTPException(503, str(error)) from None
     except Exception as error:
         logger.error('初始化会话失败，异常类型=%s', type(error).__name__)
         raise HTTPException(503, '智能体或记忆服务初始化失败，请检查服务端配置') from None
     finally:
-        # ③ 成功时由流式响应收尾，初始化失败或取消时在此释放占用。
+        # ④ 成功时由流式响应收尾，初始化失败或取消时在此释放占用。
         if not handed_off:
             try:
                 if turn and turn.replay is None:

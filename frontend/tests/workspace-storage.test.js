@@ -58,6 +58,22 @@ test("legacy local history is preserved without mislabelling it as backend outpu
   assert.equal(Object.hasOwn(result.threads[0].messages[0], "mode"), false);
 });
 
+test("restores the single-chat web switch and the original turn's retry flag", () => {
+  const single = {
+    ...thread(),
+    webSearch: true,
+    messages: [{ role: "user", content: "总结网页", webSearch: true }],
+  };
+  const group = { ...thread(secondId), mode: "group", webSearch: true };
+  const { threads } = loadWorkspace(
+    storageWith({ [WORKSPACE_KEY]: JSON.stringify({ threads: [single, group] }) }),
+    [thread()],
+  );
+  assert.equal(threads[0].webSearch, true);
+  assert.equal(threads[0].messages[0].webSearch, true);
+  assert.equal(threads[1].webSearch, false);
+});
+
 test("one damaged record does not discard other valid conversation records", () => {
   const result = loadWorkspace(
     storageWith({

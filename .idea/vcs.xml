@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/../PythonStudy" vcs="Git" />
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../ai_partner" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../hm-insurance/agent-service" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../hm-insurance1/agent-service" vcs="Git" />
   </component>
 </project>

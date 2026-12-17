@@ -111,6 +111,74 @@ class ChatSSETests(unittest.TestCase):
         self.assertTrue(agent.closed)
         self.manager.commit.assert_awaited_once()
 
+    def test_single_chat_selects_research_agent_and_keeps_sse_contract(self):
+        agent = FakeAgent([
+            ReplyStartEvent(session_id='s', reply_id='r', name='test'),
+            TextBlockDeltaEvent(reply_id='r', block_id='text', delta='查到网页来源'),
+            ReplyEndEvent(session_id='s', reply_id='r'),
+        ])
+        path = 'backend.app.api.Chat.router'
+        async def load_research(state, memories, *, sources):
+            sources.add(
+                ('https', 'example.com', None, '/', ''), 'https://example.com/', '来源', '摘要', {},
+                extracted=True,
+            )
+            return agent
+
+        with (
+            patch(f'{path}.build_research_agent', new=AsyncMock(side_effect=load_research)) as research,
+            patch(f'{path}.ChatAgent.init_agent', new_callable=AsyncMock) as regular,
+        ):
+            response = self.client.post('/chat', json={**self.payload, 'web_search': True})
+            self.assertEqual(response.status_code, 200)
+            events = parse_sse(response.text)
+            self.assertEqual([kind for kind, _ in events], ['start', 'delta', 'done'])
+            self.assertEqual(events[-1][1]['sources'], self.manager.commit.await_args.kwargs['sources'])
+            self.assertEqual(events[-1][1]['sources'][0]['status'], 'extracted')
+            research.assert_awaited_once()
+            regular.assert_not_awaited()
+            invalid = self.client.post('/chat', json={**self.payload, 'mode': 'group', 'web_search': True})
+            self.assertEqual(invalid.status_code, 422)
+            research.assert_awaited_once()
+
+    def test_group_starts_members_before_public_text_and_drops_empty_completed_reply(self):
+        leader = FakeAgent([])
+        leader.name = 'group_leader'
+
+        async def events(agent, message, route):
+            yield ReplyStartEvent(session_id='s', reply_id='first', name='group_research')
+            yield ReplyStartEvent(session_id='s', reply_id='second', name='group_analysis')
+            yield ThinkingBlockDeltaEvent(reply_id='first', block_id='hidden', delta='private reasoning')
+            yield TextBlockDeltaEvent(reply_id='second', block_id='body', delta='项目结论')
+            yield ReplyEndEvent(session_id='s', reply_id='second')
+            yield ReplyEndEvent(session_id='s', reply_id='first')
+
+        with (
+            patch('backend.app.api.Chat.router.ChatAgent.init_agent', new=AsyncMock(return_value=leader)),
+            patch('backend.app.api.Chat.service.group_events', new=events),
+        ):
+            # 点名路线无需联网模型，注入两条交错的框架事件以锁定 SSE 行为。
+            response = self.client.post('/chat', json={**self.payload, 'mode': 'group', 'target': 'research'})
+
+        frames = parse_sse(response.text)
+        self.assertEqual([kind for kind, _ in frames],
+                         ['start', 'member_start', 'member_start', 'member_delta', 'member', 'member', 'done'])
+        self.assertEqual([data['id'] for kind, data in frames if kind == 'member_start'], ['first', 'second'])
+        self.assertEqual(frames[3][1]['id'], frames[4][1]['speech']['id'])
+        self.assertEqual(frames[5][1]['speech']['content'], '')
+        self.assertNotIn('private reasoning', response.text)
+        saved = self.manager.commit.await_args.kwargs['speakers']
+        self.assertEqual([speech['id'] for speech in saved], ['second'])
+
+    def test_group_replay_only_returns_saved_public_speech(self):
+        turn = self.manager.chat.begin.return_value
+        turn.replay = '资料检索：网页依据'
+        turn.speakers = [{'id': 'saved', 'speaker': 'research', 'name': '资料检索',
+                          'content': '网页依据', 'status': 'done'}]
+        response = self.client.post('/chat', json={**self.payload, 'mode': 'group'})
+        self.assertEqual([kind for kind, _ in parse_sse(response.text)], ['start', 'member', 'done'])
+        self.manager.load.assert_not_awaited()
+
     def test_snapshot_failure_does_not_emit_done(self):
         self.manager.commit.side_effect = RuntimeError('connection details')
         response = self.post_with_agent(FakeAgent([ReplyEndEvent(session_id='s', reply_id='r')]))

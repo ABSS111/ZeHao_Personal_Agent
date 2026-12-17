@@ -2,7 +2,11 @@
 import {
   PhPlus,
   PhMagnifyingGlass,
+  PhGlobeSimple,
+  PhLinkSimple,
+  PhArrowUpRight,
   PhChat,
+  PhUsers,
   PhNotePencil,
   PhCaretDoubleLeft,
   PhGearSix,
@@ -26,7 +30,11 @@ defineProps({ name: String, size: { type: Number, default: 20 } });
 const icons = {
   plus: PhPlus,
   search: PhMagnifyingGlass,
+  globe: PhGlobeSimple,
+  link: PhLinkSimple,
+  external: PhArrowUpRight,
   chat: PhChat,
+  group: PhUsers,
   compose: PhNotePencil,
   collapse: PhCaretDoubleLeft,
   settings: PhGearSix,

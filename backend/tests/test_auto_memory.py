@@ -92,6 +92,27 @@ class AutoMemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await chat.delete(self.thread))
         self.assertEqual(await chat.messages(self.thread), [])
 
+    async def test_web_sources_are_published_only_on_success_and_replayed_in_order(self):
+        chat = self.manager.chat
+        payload = ChatRequest(thread_id=self.thread, message='总结公开网页', web_search=True)
+        sources = [
+            {'url': 'https://example.com/1', 'domain': 'example.com', 'title': '一',
+             'snippet': '摘要', 'status': 'search_result'},
+            {'url': 'https://example.org/2', 'domain': 'example.org', 'title': '二',
+             'snippet': '正文摘录', 'status': 'extracted'},
+        ]
+        turn = await chat.begin(payload)
+        await chat.finish(turn, 'interrupted', '部分回复', sources=sources)
+        self.assertNotIn('sources', (await chat.messages(self.thread))[-1])
+
+        retry = await chat.begin(payload)
+        agent = SimpleNamespace(state=AgentState(session_id=str(self.thread)))
+        await self.manager.commit(retry, payload.message, '完成', agent, sources=sources)
+        self.assertEqual((await chat.begin(payload)).sources, sources)
+        rows = await chat.messages(self.thread)
+        self.assertNotIn('sources', rows[0])
+        self.assertEqual(rows[1]['sources'], sources)
+
     async def test_auto_extract_correct_replay_and_isolation(self):
         # ② 仅通过成功会话触发提取，重传不能重复落库，失败轮次不可改写上下文。
         manager = self.manager

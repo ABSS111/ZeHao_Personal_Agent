@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class AgentSettings(BaseSettings):
-    """当前聊天 Agent 使用的 DeepSeek 配置。"""
+    """聊天模型、群聊路由与资料检索的配置。"""
 
     model_config = SettingsConfigDict(
         # 使用绝对路径，避免从不同目录启动时找不到 .env。
@@ -27,6 +27,7 @@ class AgentSettings(BaseSettings):
     deepseek_model: str = Field(default="deepseek-flash", min_length=1)
     typesafe_api_key: SecretStr | None = None
     jev_model: str = "jev-latest"
+    tavily_api_key: SecretStr | None = None
 
 
 @lru_cache(maxsize=1)

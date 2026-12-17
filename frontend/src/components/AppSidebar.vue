@@ -16,6 +16,7 @@ const props = defineProps({
   activeId: String,
   open: Boolean,
   collapsed: Boolean,
+  blocked: Boolean,
   deleteThread: { type: Function, required: true },
 });
 const emit = defineEmits(["new", "new-group", "select", "close", "settings", "collapse"]);
@@ -175,7 +176,7 @@ function trapDrawerFocus(event) {
     ref="sidebar"
     class="sidebar"
     :class="{ 'is-open': open, collapsed }"
-    :inert="mobile && !open"
+    :inert="blocked || (mobile && !open)"
     aria-label="会话列表"
     @keydown="trapDrawerFocus"
   >
@@ -235,11 +236,16 @@ function trapDrawerFocus(event) {
           ></span>
           <button
             class="conversation-select body-5"
+            :aria-label="thread.mode === 'group' ? `群聊：${thread.title}` : undefined"
             :aria-current="thread.id === activeId ? 'page' : undefined"
             @click="select(thread.id)"
           >
-            <AppIcon name="chat" :size="19" /><span>{{ thread.title }}</span>
-            <small v-if="thread.mode === 'group'" class="group-thread-label">群聊</small>
+            <!-- ① 左侧图标区分单聊和群聊，把可用宽度留给会话标题。 -->
+            <AppIcon
+              :name="thread.mode === 'group' ? 'group' : 'chat'"
+              :size="19"
+            />
+            <span>{{ thread.title }}</span>
           </button>
           <button
             class="delete-conversation icon-button"

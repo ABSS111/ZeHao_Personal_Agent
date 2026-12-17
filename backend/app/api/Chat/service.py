@@ -23,11 +23,12 @@ def encode_sse(event, data):
 class ChatResponse(StreamingResponse):
     """即使客户端在收到第一个分片前断开，也释放会话占用。"""
 
-    def __init__(self, manager, turn, payload, agent):
+    def __init__(self, manager, turn, payload, agent, *, sources=None):
         self.manager = manager
         self.turn = turn
         self.parts = []
         self.speakers = [] if payload.mode == 'group' else None
+        self.sources = sources
         self.finished = turn.replay is not None
         streamer = stream_group if self.speakers is not None else stream_chat
         super().__init__(streamer(payload, agent, self), media_type='text/event-stream',
@@ -72,13 +73,13 @@ async def finish_reply(agent, response, common, question, answer, previous_summa
             status = 'compressed' if usage.used_tokens < before.used_tokens else 'deferred'
     except Exception as error:
         logger.warning('本轮上下文统计不可用，异常类型=%s', type(error).__name__)
-    if response.speakers is None:
-        await response.manager.commit(response.turn, question, answer, agent)
-    else:
-        await response.manager.commit(response.turn, question, answer, agent, speakers=response.speakers)
+    # ② 回复与来源使用同一个快照，提交成功后再在 done 帧里公开。
+    sources = response.sources.snapshot() if response.sources is not None else []
+    await response.manager.commit(response.turn, question, answer, agent, speakers=response.speakers, sources=sources)
     response.finished = True
     yield encode_sse('done', {**common, 'finished_reason': 'completed', 'compression': status,
-                              'context': usage.model_dump() if usage else None})
+                              'context': usage.model_dump() if usage else None,
+                              **({'sources': sources} if sources else {})})
 
 
 def group_text(speakers):
@@ -113,11 +114,16 @@ async def stream_group(payload, agent, response: ChatResponse):
         previous_summary = agent.state.summary
         message = UserMsg(name='user', content=payload.message, metadata=common.copy())
         route = await select_route(payload)
-        # ② 每个成员的 reply_id 独立，按首次公开发言顺序写入群聊。
+        # ② 以 AgentScope 的 ReplyStart 为准，同一个发言 ID 随后接收正文和结束状态。
         async with aclosing(group_events(agent, message, route)) as events:
             async for event in events:
                 if isinstance(event, ReplyStartEvent):
-                    names[event.reply_id] = member_key(event.name, agent.name)
+                    if event.reply_id not in names:
+                        key = names[event.reply_id] = member_key(event.name, agent.name)
+                        speech = register(event.reply_id, key)
+                        yield encode_sse('member_start', {
+                            **common, 'id': speech['id'], 'speaker': speech['speaker'], 'name': speech['name'],
+                        })
                 elif isinstance(event, TextBlockDeltaEvent) and event.delta:
                     speech = register(event.reply_id, names[event.reply_id])
                     speech['content'] += event.delta
@@ -133,14 +139,27 @@ async def stream_group(payload, agent, response: ChatResponse):
                     if event.reply_id in speeches or not complete:
                         speech = register(event.reply_id, key)
                         speech['status'] = 'done' if complete else 'error'
+                        # ③ 完成却未公开发言的成员只撤掉前端提示，不留一条空历史。
+                        if complete and not speech['content'].strip():
+                            speech['content'] = ''
+                            response.speakers.remove(speech)
+                            speeches.pop(event.reply_id)
                         yield encode_sse('member', {**common, 'speech': speech})
                 elif isinstance(event, str):
-                    # ③ 独立任务发生异常时，以该成员的身份报告，其他成员仍可继续输出。
+                    # ④ 若框架已发出该成员的失败状态，跳过并行任务重复上报的异常。
                     speech = next((item for item in reversed(response.speakers)
-                                   if item['speaker'] == event and item['status'] == 'streaming'), None)
+                                   if item['speaker'] == event), None)
+                    if speech and speech['status'] == 'error':
+                        continue
                     speech = speech or register(f'{turn.reply_id}-{event}', event)
                     speech['status'] = 'error'
                     yield encode_sse('member', {**common, 'speech': speech})
+
+        # ⑤ 处理停在外部执行或异常退出的成员，结束后不残留思考提示。
+        for speech in response.speakers:
+            if speech['status'] == 'streaming':
+                speech['status'] = 'error'
+                yield encode_sse('member', {**common, 'speech': speech})
 
         answer = group_text(response.speakers)
         if not any(speech['content'] and speech['status'] == 'done' for speech in response.speakers):
@@ -155,7 +174,7 @@ async def stream_group(payload, agent, response: ChatResponse):
         ):
             yield encode_sse('group_notice', {**common, 'message': '有成员未完成，已保留可用结果。'})
         if not leader_finished:
-            # ④ 点名与固定流程保留可见发言，下一轮能继续追问，同时保持主 Agent 的状态归属。
+            # ⑥ 点名与固定流程保留可见发言，下一轮能继续追问，同时保持主 Agent 的状态归属。
             agent.state.context.extend([message, AssistantMsg(name=agent.name, content=answer)])
         async with aclosing(finish_reply(agent, response, common, payload.message, answer, previous_summary)) as events:
             async for event in events:
@@ -179,7 +198,8 @@ async def stream_chat(payload, agent, response: ChatResponse):
         common['reply_id'] = str(turn.reply_id)
         yield encode_sse('start', common)
         yield encode_sse('delta', {**common, 'delta': turn.replay, 'block_id': str(turn.reply_id)})
-        yield encode_sse('done', {**common, 'finished_reason': 'completed'})
+        yield encode_sse('done', {**common, 'finished_reason': 'completed',
+                                  **({'sources': turn.sources} if turn.sources else {})})
         return
 
     reason = None

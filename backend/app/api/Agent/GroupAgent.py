@@ -6,7 +6,6 @@ from contextlib import aclosing
 from pathlib import Path
 from typing import Literal
 
-import httpx
 from agentscope.classifier import ChoiceAnswer, ChoiceQuestion, JevClassifierModel
 from agentscope.credential import TypeSafeCredential
 from agentscope.event import ReplyEndEvent, ReplyFinishedReason, TextBlockDeltaEvent
@@ -17,11 +16,12 @@ from agentscope.tool import FunctionTool, Toolkit
 
 from backend.Setting import get_agent_settings
 from backend.app.api.Agent.ChatAgent import ChatAgent
+from backend.app.api.Agent.ResearchAgent import build_research_agent
 
 logger = logging.getLogger(__name__)
 MEMBERS = {
     'leader': ('Chat', '主持协作、回答一般问题、汇总成员结论'),
-    'research': ('资料检索', '查看公开的 AgentScope 和 Jev 官方参考，注明来源'),
+    'research': ('资料检索', '搜索公开网页、提取指定链接正文，提供可点击的来源'),
     'analysis': ('技术分析', '读取本项目允许访问的代码与计划，给出文件依据'),
     'writer': ('文档整理', '根据已提供的证据整理可直接使用的文档'),
 }
@@ -33,14 +33,9 @@ PROJECT_FILES = {
     'storage': 'backend/app/api/Chat/repository.py',
     'agent': 'backend/app/api/Agent/ChatAgent.py',
 }
-REFERENCE_URLS = {
-    'team': 'https://raw.githubusercontent.com/agentscope-ai/docs/main/en/versions/2.0.13/deploy/agent-team.mdx',
-    'pipeline': 'https://raw.githubusercontent.com/agentscope-ai/agentscope/v2.0.13/src/agentscope/pipeline/_team_pipeline.py',
-    'jev': 'https://docs.typesafe.ai/primitives/choice.md',
-}
 ROUTES = {
     'leader': '普通问答，由主 Agent 回答',
-    'research': '只需要核对公开的 AgentScope 或 Jev 资料',
+    'research': '只需要联网搜索、核对公开资料或读取指定网页',
     'analysis': '只需要分析当前项目代码或实现计划',
     'writer': '根据用户已给出的材料整理文稿',
     'parallel': '同时需要外部资料和项目源码，分别产出结论',
@@ -52,19 +47,6 @@ ALLOW_READ = PermissionDecision(behavior=PermissionBehavior.ALLOW, message='读�
 
 def list_members():
     return [dict(id=key, name=name, description=description) for key, (name, description) in MEMBERS.items()]
-
-
-async def read_reference(source: Literal['team', 'pipeline', 'jev']) -> str:
-    """读取一份已注册的官方参考。team 为 Agent Team，pipeline 为 SDK 源码，jev 为 Choice 文档。"""
-    # ① 只访问固定官方地址，用户和模型均不能指定任意 URL。
-    url = REFERENCE_URLS[source]
-    try:
-        async with httpx.AsyncClient(timeout=7) as client:
-            response = await client.get(url)
-            response.raise_for_status()
-        return f'来源：{url}\n{response.text[:9000]}'
-    except httpx.HTTPError:
-        return f'官方资料暂时无法读取：{url}。请标记为未核实。'
 
 
 async def read_project_file(source: Literal['plan', 'group', 'chat', 'storage', 'agent']) -> str:
@@ -79,11 +61,12 @@ async def read_project_file(source: Literal['plan', 'group', 'chat', 'storage', 
 
 
 async def build_worker(key):
+    if key == 'research':
+        return await build_research_agent(group=True)
     name, specialty = MEMBERS[key]
-    source_tool = {'research': read_reference, 'analysis': read_project_file}.get(key)
     toolset = Toolkit(tools=[
-        FunctionTool(source_tool, is_read_only=True, permission=ALLOW_READ),
-    ]) if source_tool else None
+        FunctionTool(read_project_file, is_read_only=True, permission=ALLOW_READ),
+    ]) if key == 'analysis' else None
     return await ChatAgent().init_agent(
         name=f'group_{key}', toolkit=toolset, group=True,
         system_prompt=(

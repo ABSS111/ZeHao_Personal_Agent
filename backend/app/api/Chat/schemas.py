@@ -11,6 +11,7 @@ class ChatRequest(BaseModel):
     turn_id: UUID = Field(default_factory=uuid4, description="对话轮次 ID")
     message: str = Field(min_length=1, description="用户消息")
     mode: Literal['single', 'group'] = Field(default='single', description="会话类型")
+    web_search: bool = Field(default=False, description="本轮单聊启用网页搜索与正文提取")
     target: Literal['leader', 'research', 'analysis', 'writer'] | None = Field(
         default=None, description="群聊中点名的成员")
     workflow: Literal['auto', 'parallel', 'report'] = Field(
@@ -20,6 +21,8 @@ class ChatRequest(BaseModel):
     def validate_group_options(self):
         if self.mode == 'single' and (self.target or self.workflow != 'auto'):
             raise ValueError('点名和协作流程仅适用于群聊')
+        if self.mode == 'group' and self.web_search:
+            raise ValueError('联网开关仅适用于单聊，群聊可使用资料检索成员')
         return self
 
     @field_validator("message")

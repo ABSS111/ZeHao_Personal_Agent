@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppIcon from "./AppIcon.vue";
+import AgentAvatar from "./AgentAvatar.vue";
 import ContextMeter from "./ContextMeter.vue";
 const props = defineProps({
   modelValue: String,
@@ -8,6 +9,7 @@ const props = defineProps({
   loading: Boolean,
   welcome: Boolean,
   group: Boolean,
+  webSearch: Boolean,
   members: { type: Array, default: () => [] },
   workflow: { type: String, default: "auto" },
   contextWindow: { type: Object, required: true },
@@ -15,6 +17,7 @@ const props = defineProps({
 const emit = defineEmits([
   "update:modelValue",
   "update:workflow",
+  "update:webSearch",
   "send",
   "stop",
   "prompt",
@@ -136,7 +139,7 @@ defineExpose({ focus: () => input.value?.focus() });
             >@</button>
             <div v-if="showMentions" class="tool-popover mention-popover" aria-label="群成员名单">
               <button v-for="member in candidates" :key="member.id" type="button" @click="mentionMember(member)">
-                <span :class="['member-avatar', 'member-' + member.id]">{{ member.name.slice(0, 1) }}</span>
+                <AgentAvatar :member="member.id" :name="member.name" />
                 <span>{{ member.name }}</span>
               </button>
             </div>
@@ -178,6 +181,19 @@ defineExpose({ focus: () => input.value?.focus() });
               </button>
             </div>
           </div>
+          <button
+            v-if="!group"
+            type="button"
+            class="web-search-toggle"
+            aria-label="联网搜索"
+            :aria-pressed="webSearch"
+            :title="webSearch ? '关闭联网搜索' : '开启联网搜索'"
+            :disabled="generating"
+            @click="emit('update:webSearch', !webSearch)"
+          >
+            <AppIcon name="globe" :size="18" />
+            <span>联网搜索</span>
+          </button>
           <span class="tool-divider"></span>
           <ContextMeter
             :usage="contextWindow"

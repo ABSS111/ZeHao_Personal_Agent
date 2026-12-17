@@ -57,10 +57,12 @@ class MemoryManager:
         memories = await recall(self.memories, self.vectors, message)
         return state, memories
 
-    async def commit(self, turn, message, answer, agent, speakers=None):
+    async def commit(self, turn, message, answer, agent, speakers=None, sources=None):
         # ③ 只提交框架结束后的完整状态。持久化成功后再通知提取器并刷新缓存。
         state = agent.state.model_dump(mode='json')
-        await self.chat.finish(turn, 'completed', answer, state, extract=eligible(message), speakers=speakers)
+        await self.chat.finish(
+            turn, 'completed', answer, state, extract=eligible(message), speakers=speakers, sources=sources,
+        )
         self.wakeup.set()
         await self.cache.write(turn.thread_id, turn.version + 1, state)
 

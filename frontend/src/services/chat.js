@@ -1,3 +1,5 @@
+import { normalizeSources } from "./webSources.js";
+
 /** 将任意网络分片还原为完整 SSE 帧，避免半个汉字或半个事件被提前解析。 */
 export async function* readSSE(body) {
   const reader = body.getReader();
@@ -88,12 +90,15 @@ export async function* streamBackendChat(threadId, message, signal, turnId, opti
       throw new Error(frame.data.message || "智能体调用失败，请稍后重试");
     if (["delta", "member_delta"].includes(frame.event) && typeof frame.data.delta !== "string")
       throw new Error("回复文本格式异常，请重新尝试");
-    if (frame.event === "member_delta" && typeof frame.data.id !== "string")
+    if (["member_start", "member_delta"].includes(frame.event) &&
+      ["id", "speaker", "name"].some((key) => typeof frame.data[key] !== "string" || !frame.data[key]))
       throw new Error("群聊发言标识缺失，请重新尝试");
     if (frame.event === "member" &&
       (typeof frame.data.speech?.id !== "string" || typeof frame.data.speech.content !== "string"))
       throw new Error("群聊发言格式异常，请重新尝试");
-    if (["start", "delta", "member_delta", "member", "group_notice", "compressing", "done"].includes(frame.event))
+    if (frame.event === "done" && Object.hasOwn(frame.data, "sources"))
+      frame.data.sources = normalizeSources(frame.data.sources);
+    if (["start", "delta", "member_start", "member_delta", "member", "group_notice", "compressing", "done"].includes(frame.event))
       yield frame;
     if (frame.event === "done") return;
   }

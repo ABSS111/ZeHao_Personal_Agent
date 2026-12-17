@@ -1,10 +1,12 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import AppSidebar from "./components/AppSidebar.vue";
 import WelcomePanel from "./components/WelcomePanel.vue";
 import ChatComposer from "./components/ChatComposer.vue";
 import MessageThread from "./components/MessageThread.vue";
+import SourceDrawer from "./components/SourceDrawer.vue";
 import AppIcon from "./components/AppIcon.vue";
+import AgentAvatar from "./components/AgentAvatar.vue";
 import AppDialog from "./components/AppDialog.vue";
 import MemoryPanel from "./components/MemoryPanel.vue";
 import { useChat } from "./composables/useChat";
@@ -17,6 +19,7 @@ const {
   contextWindow,
   refreshContext,
   draft,
+  webSearch,
   storageError,
   loading,
   isGenerating,
@@ -36,6 +39,14 @@ const toast = ref("");
 const composer = ref(null);
 const groupWorkflow = ref("auto");
 const isGroup = computed(() => activeThread.value.mode === "group");
+const sourceMessageKey = ref(null);
+const smallWorkspace = ref(false);
+const sourceMessage = computed(() => activeThread.value.messages.find(
+  (message) => (message.turnId || message.id) === sourceMessageKey.value && message.sources?.length,
+));
+const sourceModal = computed(() => smallWorkspace.value && !!sourceMessage.value);
+let sourceTrigger;
+let sourceViewport;
 let toastTimer;
 
 function notify(message) {
@@ -53,6 +64,27 @@ function choosePrompt(value) {
   draft.value = value;
   composer.value?.focus();
 }
+function openSources(key, button) {
+  // ① 使用轮次 ID 对应来源，本地缓存替换为服务端消息时抽屉仍对应原回复。
+  if (sourceMessageKey.value === key) {
+    closeSources();
+    return;
+  }
+  sourceTrigger = button;
+  sourceMessageKey.value = key;
+}
+function closeSources(restoreFocus = true) {
+  const trigger = sourceTrigger;
+  sourceTrigger = null;
+  sourceMessageKey.value = null;
+  if (restoreFocus && trigger?.isConnected) {
+    nextTick(() => trigger.focus());
+  }
+}
+function syncSourceViewport() {
+  smallWorkspace.value = sourceViewport.matches;
+}
+watch(activeId, () => closeSources(false));
 async function createConversation(mode = "single") {
   // ① 复用空会话，等移动端抽屉关闭后再将焦点移至输入框。
   newThread(mode);
@@ -75,6 +107,11 @@ function toggleTheme() {
 }
 function onEscape(event) {
   if (event.key === "Escape") {
+    if (sourceMessage.value) {
+      event.preventDefault();
+      closeSources();
+      return;
+    }
     sidebarOpen.value = false;
     settingsOpen.value = false;
   }
@@ -85,29 +122,35 @@ onMounted(() => {
   } catch {
     /* ② 存储不可用时使用默认浅色主题。 */
   }
+  sourceViewport = window.matchMedia("(max-width: 1100px)");
+  syncSourceViewport();
+  sourceViewport.addEventListener("change", syncSourceViewport);
   document.addEventListener("keydown", onEscape);
 });
 onBeforeUnmount(() => {
   stop();
   clearTimeout(toastTimer);
+  sourceViewport?.removeEventListener("change", syncSourceViewport);
   document.removeEventListener("keydown", onEscape);
 });
 </script>
 
 <template>
   <div class="app-shell" :class="{ dark }">
-    <a class="skip-link" href="#chat-input">跳到消息输入框</a>
+    <a class="skip-link" href="#chat-input" :inert="sourceModal">跳到消息输入框</a>
     <AppSidebar
       :threads="threads"
       :active-id="activeId"
       :open="sidebarOpen"
       :collapsed="collapsed"
+      :blocked="sourceModal"
       @collapse="collapsed = true"
       @new="createConversation"
       @new-group="createConversation('group')"
       @select="selectThread"
       @close="sidebarOpen = false"
       @settings="
+        closeSources(false);
         sidebarOpen = false;
         settingsOpen = true;
       "
@@ -115,8 +158,8 @@ onBeforeUnmount(() => {
     />
     <main
       class="workspace"
-      :class="{ 'has-messages': hasMessages }"
-      :inert="sidebarOpen || settingsOpen"
+      :class="{ 'has-messages': hasMessages, 'with-sources': !!sourceMessage && !sourceModal }"
+      :inert="sidebarOpen || settingsOpen || sourceModal"
     >
       <header class="workspace-header">
         <div class="workspace-title">
@@ -164,8 +207,10 @@ onBeforeUnmount(() => {
           :messages="activeThread.messages"
           :thread-id="activeId"
           :generating="isGenerating"
+          :open-source-key="sourceMessageKey"
           @retry="retry"
           @notice="notify"
+          @open-sources="openSources"
         />
       </div>
       <section v-else-if="isGroup" class="group-welcome" aria-label="Agent 群聊介绍">
@@ -176,7 +221,7 @@ onBeforeUnmount(() => {
             v-for="member in members" :key="member.id" class="group-member" type="button"
             @click="choosePrompt('@' + member.name + ' ')"
           >
-            <span :class="['member-avatar', 'member-' + member.id]">{{ member.name.slice(0, 1) }}</span>
+            <AgentAvatar :member="member.id" :name="member.name" />
             <strong>{{ member.name }}</strong>
             <span class="member-description">{{ member.description }}</span>
           </button>
@@ -196,6 +241,7 @@ onBeforeUnmount(() => {
         :group="isGroup"
         :members="members"
         v-model:workflow="groupWorkflow"
+        v-model:web-search="webSearch"
         :context-window="contextWindow"
         @refresh-context="refreshContext()"
         @prompt="choosePrompt"
@@ -205,6 +251,7 @@ onBeforeUnmount(() => {
         @stop="stop"
       />
     </main>
+    <SourceDrawer :message="sourceMessage" :modal="sourceModal" @close="closeSources()" />
     <Transition name="toast"
       ><div v-if="toast" class="toast-message body-6" role="status">
         <AppIcon name="check" :size="17" />{{ toast }}

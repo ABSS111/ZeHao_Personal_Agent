@@ -24,6 +24,7 @@ class Turn:
     version: int
     replay: str | None = None
     speakers: list[dict] | None = None
+    sources: list[dict] | None = None
 
 
 class ChatRepository:
@@ -69,6 +70,9 @@ class ChatRepository:
             question_content = {'text': payload.message}
             if payload.mode == 'group':
                 question_content.update(target=payload.target, workflow=payload.workflow)
+            elif payload.web_search:
+                # 普通单聊保留原有消息格式，重试联网轮次时核对同一联网设置。
+                question_content['web_search'] = True
             pair = (await session.scalars(select(ChatMessage).where(
                 ChatMessage.thread_id == thread_id, ChatMessage.turn_id == payload.turn_id
             ).order_by(ChatMessage.sequence))).all()
@@ -77,10 +81,10 @@ class ChatRepository:
             if pair:
                 question, reply = pair
                 if question.content != question_content:
-                    raise TurnConflict('同一轮次不能更换问题或协作方式')
+                    raise TurnConflict('同一轮次不能更换问题或执行方式')
                 if reply.status == 'completed':
                     return Turn(thread_id, question.id, reply.id, thread.version, reply.content['text'],
-                                reply.content.get('speakers'))
+                                speakers=reply.content.get('speakers'), sources=reply.content.get('sources'))
                 if reply.id != last.id:
                     raise TurnConflict('只能重试最后一轮，请重新发送该问题')
             if last and last.status == 'generating':
@@ -111,12 +115,14 @@ class ChatRepository:
             return await session.scalar(select(ChatThread.agent_state).where(
                 *self.owner, ChatThread.id == thread_id))
 
-    async def finish(self, turn, status, text, state=None, extract=False, speakers=None):
+    async def finish(self, turn, status, text, state=None, extract=False, speakers=None, sources=None):
         async with self.factory.begin() as session:
             # ① 只有仍在生成的回复可以更新；客户端断开后的清理不可覆盖成功记录。
             content = {'text': text}
             if speakers is not None:
                 content['speakers'] = speakers
+            if status == 'completed' and sources:
+                content['sources'] = sources
             result = await session.execute(update(ChatMessage).where(
                 ChatMessage.id == turn.reply_id, ChatMessage.status == 'generating'
             ).values(status=status, content=content))
@@ -147,7 +153,7 @@ class ChatRepository:
                 *self.owner, ChatThread.id == thread_id).order_by(ChatMessage.sequence))
             return [dict(id=row.id, turn_id=row.turn_id, role=row.role, status=row.status,
                          content=row.content['text'], **{
-                             key: row.content[key] for key in ('target', 'workflow', 'speakers')
+                             key: row.content[key] for key in ('target', 'workflow', 'speakers', 'web_search', 'sources')
                              if key in row.content
                          }) for row in records]
 
